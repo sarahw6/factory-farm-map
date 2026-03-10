@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Factory Farm GIS Map | Industrial Agriculture in America</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+
+<nav id="main-nav">
+  <div class="nav-brand">FactoryFarmMap</div>
+  <div class="nav-links">
+    <button class="nav-btn active" data-section="map-section">Map</button>
+    <button class="nav-btn" data-section="environment-section">Environmental Impact</button>
+    <button class="nav-btn" data-section="health-section">Health &amp; Community</button>
+    <button class="nav-btn" data-section="laws-section">Laws &amp; Regulations</button>
+    <button class="nav-btn" data-section="action-section">Take Action</button>
+  </div>
+</nav>
+
+<!-- STATISTICS SUMMARY BAR -->
+<div id="stats-bar">
+  <div class="stat-item">
+    <span class="stat-number" id="stat-cafos">0</span>
+    <span class="stat-label">Total CAFOs</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-number" id="stat-animals">0</span>
+    <span class="stat-label">Animals Confined</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-number" id="stat-states">0</span>
+    <span class="stat-label">States Mapped</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-number" id="stat-manure">0</span>
+    <span class="stat-label">Billion lbs Manure/yr</span>
+  </div>
+</div>
+
+<!-- MAP SECTION -->
+<section id="map-section" class="section active">
+  <h1>Concentrated Animal Feeding Operations (CAFOs) Across the United States</h1>
+  <p class="section-subtitle">Mapping the scale and impact of industrial animal agriculture. Circle size indicates relative concentration. Click any marker for details.</p>
+
+  <div class="map-toolbar">
+    <div class="search-box">
+      <input type="text" id="state-search" placeholder="Search by state name..." autocomplete="off">
+      <div id="search-results" class="search-dropdown"></div>
+    </div>
+    <div class="layer-toggles">
+      <label class="layer-toggle">
+        <input type="checkbox" id="toggle-cattle" checked>
+        <span class="toggle-swatch" style="background:#e74c3c"></span> Cattle/Beef
+      </label>
+      <label class="layer-toggle">
+        <input type="checkbox" id="toggle-poultry" checked>
+        <span class="toggle-swatch" style="background:#f39c12"></span> Poultry
+      </label>
+      <label class="layer-toggle">
+        <input type="checkbox" id="toggle-hog" checked>
+        <span class="toggle-swatch" style="background:#e91e9e"></span> Hog/Pork
+      </label>
+      <label class="layer-toggle">
+        <input type="checkbox" id="toggle-dairy" checked>
+        <span class="toggle-swatch" style="background:#3498db"></span> Dairy
+      </label>
+    </div>
+  </div>
+
+  <div class="map-container">
+    <div id="map"></div>
+    <div id="legend">
+      <h4>Legend</h4>
+      <div class="legend-item"><span class="legend-circle" style="background:#e74c3c"></span> Cattle/Beef</div>
+      <div class="legend-item"><span class="legend-circle" style="background:#f39c12"></span> Poultry/Chicken</div>
+      <div class="legend-item"><span class="legend-circle" style="background:#e91e9e"></span> Hog/Pork</div>
+      <div class="legend-item"><span class="legend-circle" style="background:#3498db"></span> Dairy</div>
+      <div class="legend-divider"></div>
+      <h4>Circle Size</h4>
+      <div class="legend-size">
+        <span class="size-circle size-sm"></span> Lower concentration
+      </div>
+      <div class="legend-size">
+        <span class="size-circle size-md"></span> Medium concentration
+      </div>
+      <div class="legend-size">
+        <span class="size-circle size-lg"></span> High concentration
+      </div>
+    </div>
+  </div>
+
+  <div id="info-panel">
+    <h3 id="info-title">Select a state on the map</h3>
+    <div id="info-content">
+      <p>Click any circle marker to view detailed information about factory farming operations in that state, including CAFO counts, animal numbers, and environmental impact data.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ENVIRONMENTAL IMPACT SECTION -->
+<section id="environment-section" class="section">
+  <h1>Environmental Impact of Factory Farming</h1>
+  <p class="section-subtitle">Industrial animal agriculture is one of the leading contributors to environmental degradation in the United States.</p>
+
+  <div class="content-grid">
+    <div class="content-card impact-water">
+      <div class="card-icon">&#128167;</div>
+      <h3>Water Pollution</h3>
+      <p>Factory farms generate approximately <strong>500 million tons of manure annually</strong> -- more than three times the sewage produced by the entire U.S. human population. Runoff contaminates groundwater, rivers, and coastal waters with nitrogen, phosphorus, antibiotics, and pathogens.</p>
+      <ul>
+        <li>Nutrient runoff creates "dead zones" -- the Gulf of Mexico dead zone covers ~6,000-7,000 sq miles annually</li>
+        <li>Over 34,000 miles of rivers and 216,000 acres of lakes are impaired by animal agriculture</li>
+        <li>Nitrate contamination of drinking water wells is endemic in CAFO-dense regions</li>
+        <li>Manure lagoons can leak up to 53,000 gallons per acre per year into groundwater</li>
+      </ul>
+    </div>
+
+    <div class="content-card impact-air">
+      <div class="card-icon">&#127981;</div>
+      <h3>Air Quality &amp; Climate</h3>
+      <p>Animal agriculture contributes <strong>14.5% of global greenhouse gas emissions</strong> (FAO). In the U.S., factory farms release ammonia, hydrogen sulfide, methane, and particulate matter into surrounding communities.</p>
+      <ul>
+        <li>U.S. livestock produce approximately 400 different volatile organic compounds</li>
+        <li>Methane from livestock is 80x more potent than CO2 over 20 years</li>
+        <li>Ammonia emissions from CAFOs contribute to fine particulate matter (PM2.5), linked to 17,900 deaths annually in the U.S.</li>
+        <li>A single dairy cow produces ~120 lbs of methane per year</li>
+      </ul>
+    </div>
+
+    <div class="content-card impact-land">
+      <div class="card-icon">&#127758;</div>
+      <h3>Land &amp; Resource Use</h3>
+      <p>Factory farming drives massive land use for feed crop production. Over <strong>77% of global agricultural land</strong> is used for livestock and feed, yet produces only 18% of caloric supply.</p>
+      <ul>
+        <li>41% of U.S. land is used for livestock and feed crops</li>
+        <li>Producing 1 lb of beef requires approximately 1,800 gallons of water</li>
+        <li>Feed crop monocultures deplete soil health and biodiversity</li>
+        <li>Antibiotic-resistant bacteria from CAFOs spread through soil and water</li>
+      </ul>
+    </div>
+
+    <div class="content-card impact-biodiversity">
+      <div class="card-icon">&#129415;</div>
+      <h3>Biodiversity Loss</h3>
+      <p>Industrial agriculture is the <strong>leading driver of habitat destruction</strong> and species extinction worldwide. Feed crop expansion and pollution devastate ecosystems.</p>
+      <ul>
+        <li>Livestock operations are linked to 33% of global biodiversity loss</li>
+        <li>Algal blooms from nutrient runoff kill aquatic ecosystems</li>
+        <li>Pesticides on feed crops harm pollinators and soil organisms</li>
+        <li>Manure-borne pathogens threaten wildlife populations</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- HEALTH & COMMUNITY SECTION -->
+<section id="health-section" class="section">
+  <h1>Health &amp; Community Impact</h1>
+  <p class="section-subtitle">Communities near factory farms face disproportionate health risks. Low-income communities and communities of color bear the greatest burden.</p>
+
+  <div class="content-grid">
+    <div class="content-card health-respiratory">
+      <h3>Respiratory &amp; Physical Health</h3>
+      <p>Residents living near CAFOs experience significantly higher rates of respiratory illness, neurological symptoms, and other health issues.</p>
+      <ul>
+        <li>Asthma rates are 50% higher in communities near large hog operations</li>
+        <li>Hydrogen sulfide exposure causes headaches, nausea, and respiratory damage</li>
+        <li>CAFO workers have a 30% higher rate of occupational respiratory disease</li>
+        <li>MRSA rates are higher in livestock-dense regions due to antibiotic overuse</li>
+      </ul>
+    </div>
+
+    <div class="content-card health-mental">
+      <h3>Mental Health &amp; Quality of Life</h3>
+      <p>The constant odor, noise, and environmental degradation from factory farms significantly impacts mental health and community well-being.</p>
+      <ul>
+        <li>Increased rates of depression, anxiety, and sleep disturbance near CAFOs</li>
+        <li>Property values decline 6-12% near large concentrated operations</li>
+        <li>Loss of rural character and agricultural heritage</li>
+        <li>Social isolation as outdoor activities become unbearable due to odor</li>
+      </ul>
+    </div>
+
+    <div class="content-card health-justice">
+      <h3>Environmental Justice</h3>
+      <p>Factory farms are disproportionately sited in communities of color and low-income areas, raising serious environmental justice concerns.</p>
+      <ul>
+        <li>In North Carolina, hog CAFOs are 5x more likely to be in communities of color</li>
+        <li>Latinx and Black communities bear the highest concentration of CAFO exposure</li>
+        <li>These communities often lack political power to oppose facility siting</li>
+        <li>EPA enforcement of environmental regulations is weaker in marginalized communities</li>
+      </ul>
+    </div>
+
+    <div class="content-card health-antibiotics">
+      <h3>Antibiotic Resistance</h3>
+      <p>Approximately <strong>80% of all antibiotics</strong> sold in the U.S. are used in animal agriculture, primarily for growth promotion and disease prevention in crowded conditions.</p>
+      <ul>
+        <li>This practice accelerates antibiotic-resistant "superbugs"</li>
+        <li>Antibiotic-resistant infections kill 35,000+ Americans annually</li>
+        <li>Resistant bacteria spread through water, air, soil, and direct contact</li>
+        <li>The WHO identifies antibiotic resistance as a top global health threat</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- LAWS & REGULATIONS SECTION -->
+<section id="laws-section" class="section">
+  <h1>Laws &amp; Regulations</h1>
+  <p class="section-subtitle">The regulatory landscape for factory farming in the United States remains fragmented and, critics argue, inadequate to the scale of the industry.</p>
+
+  <div class="content-grid">
+    <div class="content-card law-federal">
+      <h3>Federal Regulations</h3>
+      <div class="law-entries">
+        <div class="law-entry">
+          <h4>Clean Water Act (1972)</h4>
+          <p>Requires CAFOs that discharge pollutants to obtain NPDES permits. However, enforcement is limited and many operations avoid permit requirements through regulatory loopholes.</p>
+        </div>
+        <div class="law-entry">
+          <h4>Clean Air Act (1970)</h4>
+          <p>Theoretically covers CAFO emissions, but the EPA has largely exempted factory farms from air quality reporting requirements since 2008 under the CERCLA/EPCRA exemption.</p>
+        </div>
+        <div class="law-entry">
+          <h4>RCRA -- Resource Conservation and Recovery Act</h4>
+          <p>Exempts agricultural waste including manure from hazardous waste regulations, despite the toxic compounds it contains.</p>
+        </div>
+        <div class="law-entry">
+          <h4>Animal Welfare Act (1966)</h4>
+          <p>Explicitly excludes farm animals used for food, fiber, or production purposes, leaving billions of animals without federal welfare protections.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-card law-state">
+      <h3>State-Level Regulations</h3>
+      <div class="law-entries">
+        <div class="law-entry">
+          <h4>Ag-Gag Laws</h4>
+          <p>Over a dozen states have enacted laws criminalizing undercover investigations of factory farms. Several have been struck down as unconstitutional (Idaho 2015, Utah 2017, Iowa 2019).</p>
+        </div>
+        <div class="law-entry">
+          <h4>Right-to-Farm Laws</h4>
+          <p>All 50 states have right-to-farm laws that can shield factory farms from nuisance lawsuits by neighbors, even when operations expand after residents move in.</p>
+        </div>
+        <div class="law-entry">
+          <h4>State CAFO Permitting</h4>
+          <p>Varies enormously. Some states (e.g., Iowa, North Carolina) have permitting processes widely criticized as insufficient. Others (e.g., California) have stricter requirements but still face enforcement challenges.</p>
+        </div>
+        <div class="law-entry">
+          <h4>Moratoriums &amp; Bans</h4>
+          <p>Some states and counties have enacted moratoriums on new CAFO construction. California's Proposition 12 (2018) set new minimum space requirements for confined animals.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-card law-gaps">
+      <h3>Regulatory Gaps &amp; Industry Influence</h3>
+      <div class="law-entries">
+        <div class="law-entry">
+          <h4>Lobbying Power</h4>
+          <p>The meat and poultry industry spends over $200 million annually on lobbying and campaign contributions at federal and state levels.</p>
+        </div>
+        <div class="law-entry">
+          <h4>"Checkoff" Programs</h4>
+          <p>USDA-mandated commodity checkoff programs collect hundreds of millions annually from producers for industry-favorable marketing and research.</p>
+        </div>
+        <div class="law-entry">
+          <h4>Concentration &amp; Consolidation</h4>
+          <p>Four companies control over 80% of beef processing, 65% of pork, and 54% of poultry. This market concentration limits competition and farmer autonomy.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TAKE ACTION SECTION -->
+<section id="action-section" class="section">
+  <h1>Take Action &amp; Resources</h1>
+  <p class="section-subtitle">There are many ways to get involved in addressing the impacts of factory farming.</p>
+
+  <div class="content-grid">
+    <div class="content-card action-organizations">
+      <h3>Organizations Working on These Issues</h3>
+      <ul class="resource-list">
+        <li><strong>Food &amp; Water Watch</strong> -- Campaigns against factory farm expansion; tracks CAFO data nationwide</li>
+        <li><strong>Socially Responsible Agricultural Project (SRAP)</strong> -- Supports communities fighting factory farm pollution</li>
+        <li><strong>Sierra Club</strong> -- Factory farms campaign focused on clean water and air</li>
+        <li><strong>Waterkeeper Alliance</strong> -- Monitors water pollution from industrial agriculture</li>
+        <li><strong>ASPCA</strong> -- Advocates for farm animal welfare reform</li>
+        <li><strong>Union of Concerned Scientists</strong> -- Research on CAFOs, antibiotic misuse, and sustainable alternatives</li>
+        <li><strong>Farm Forward</strong> -- Works to end factory farming through institutional and corporate change</li>
+        <li><strong>Environmental Working Group (EWG)</strong> -- Tracks farm subsidies, pesticide data, and agricultural pollution</li>
+      </ul>
+    </div>
+
+    <div class="content-card action-individual">
+      <h3>Individual Actions</h3>
+      <ul class="resource-list">
+        <li><strong>Reduce meat and dairy consumption</strong> -- Even modest reductions in animal product consumption lower demand for factory-farmed products</li>
+        <li><strong>Buy from local, pasture-based farms</strong> -- Support farmers using sustainable, humane practices</li>
+        <li><strong>Contact your representatives</strong> -- Urge stronger CAFO regulations and enforcement</li>
+        <li><strong>Support ballot initiatives</strong> -- Vote for measures like California Prop 12 that improve animal welfare standards</li>
+        <li><strong>Stay informed</strong> -- Follow the data, read investigative journalism, and share information</li>
+      </ul>
+    </div>
+
+    <div class="content-card action-policy">
+      <h3>Policy Priorities</h3>
+      <ul class="resource-list">
+        <li><strong>Close the CERCLA/EPCRA reporting exemption</strong> -- Require CAFOs to report air emissions like other industries</li>
+        <li><strong>Strengthen Clean Water Act enforcement</strong> -- Increase NPDES permit requirements and inspections</li>
+        <li><strong>Ban routine antibiotic use in livestock</strong> -- Follow the EU model of restricting non-therapeutic antibiotics</li>
+        <li><strong>Reform the Farm Bill</strong> -- Shift subsidies from feed crops to diversified, sustainable agriculture</li>
+        <li><strong>Enact federal CAFO moratorium</strong> -- Pause new facility permits until cumulative impact studies are completed</li>
+        <li><strong>Repeal ag-gag laws</strong> -- Protect First Amendment rights of investigators and journalists</li>
+        <li><strong>Support environmental justice legislation</strong> -- Require cumulative impact analysis before siting new CAFOs in overburdened communities</li>
+      </ul>
+    </div>
+
+    <div class="content-card action-data">
+      <h3>Data Sources &amp; Further Reading</h3>
+      <ul class="resource-list">
+        <li><strong>USDA NASS Census of Agriculture</strong> -- Official statistics on farms, livestock, and land use (nass.usda.gov)</li>
+        <li><strong>EPA CAFO Regulations</strong> -- Federal permitting requirements and enforcement data (epa.gov)</li>
+        <li><strong>Food &amp; Water Watch Factory Farm Map</strong> -- Interactive map of CAFO locations (factoryfarmmap.org)</li>
+        <li><strong>EWG Farm Subsidy Database</strong> -- Track farm subsidies by state and recipient (farm.ewg.org)</li>
+        <li><strong>USDA Economic Research Service</strong> -- Reports on agricultural economics, consolidation, and policy (ers.usda.gov)</li>
+        <li><strong>Pew Commission on Industrial Farm Animal Production</strong> -- Landmark 2008 report on CAFO impacts</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>
